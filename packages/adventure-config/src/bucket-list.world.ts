@@ -132,11 +132,11 @@ const englishAcademy: CheckpointConfig = {
     }),
   ],
   miniGames: [
-    game(EA, 'sentence-builder', 'Unlock the Words', 'Put the words in order to build a correct sentence. Each correct sentence unlocks a golden key.', ['ea-q1', 'ea-q2', 'ea-q3', 'ea-q4', 'ea-q5', 'ea-q6', 'ea-q7']),
-    game(EA, 'multiple-choice', 'Fix the Mistake', 'Find and correct the grammar mistake, or answer what John said.', ['ea-q8', 'ea-q9', 'ea-q10'], 'secondary'),
+    game(EA, 'sentence-builder', 'Unlock the Words', 'Put the words in order to build a correct sentence. Each correct sentence unlocks a golden key.', ['ea-q1', 'ea-q2', 'ea-q3', 'ea-q4', 'ea-q5', 'ea-q6', 'ea-q7', 'ea-q11', 'ea-q12', 'ea-q13', 'ea-q14', 'ea-q15', 'ea-q16', 'ea-q17']),
+    game(EA, 'multiple-choice', 'Fix the Mistake', 'Find and correct the grammar mistake, or answer what John said.', ['ea-q8', 'ea-q9', 'ea-q10', 'ea-q18', 'ea-q19', 'ea-q20'], 'secondary'),
   ],
-  // 10 questions (7 main + 3 secondary); each play shows 5 at random (QUESTIONS_PER_PLAY).
-  questionIds: ['ea-q1', 'ea-q2', 'ea-q3', 'ea-q4', 'ea-q5', 'ea-q6', 'ea-q7', 'ea-q8', 'ea-q9', 'ea-q10'],
+  // 20 questions (14 main + 6 secondary); each visit draws 5 at random (QUESTIONS_PER_PLAY).
+  questionIds: ['ea-q1', 'ea-q2', 'ea-q3', 'ea-q4', 'ea-q5', 'ea-q6', 'ea-q7', 'ea-q8', 'ea-q9', 'ea-q10', 'ea-q11', 'ea-q12', 'ea-q13', 'ea-q14', 'ea-q15', 'ea-q16', 'ea-q17', 'ea-q18', 'ea-q19', 'ea-q20'],
   rewards: [
     reward('golden-key', 'Golden Key', 'collectible', 'rewards.collectibles.golden-key'),
     reward('c1-explorer-badge', 'C1 Explorer Badge', 'badge', 'ui.indicators.shield-blue'),
@@ -177,10 +177,10 @@ const techCompany: CheckpointConfig = {
     }),
   ],
   miniGames: [
-    game(TC, 'dialogue', 'Job Interview Simulator', 'Answer the recruiter with the best response. Correct answers fill the interview success meter.', ['tc-q1', 'tc-q2', 'tc-q3', 'tc-q4', 'tc-q5', 'tc-q6', 'tc-q7']),
-    game(TC, 'memory-match', 'Professional Vocabulary', 'Match words and sentences with their meaning.', ['tc-q8', 'tc-q9', 'tc-q10'], 'secondary'),
+    game(TC, 'dialogue', 'Job Interview Simulator', 'Answer the recruiter with the best response. Correct answers fill the interview success meter.', ['tc-q1', 'tc-q2', 'tc-q3', 'tc-q4', 'tc-q5', 'tc-q6', 'tc-q7', 'tc-q11', 'tc-q12', 'tc-q13', 'tc-q14', 'tc-q15', 'tc-q16', 'tc-q17']),
+    game(TC, 'memory-match', 'Professional Vocabulary', 'Match words and sentences with their meaning.', ['tc-q8', 'tc-q9', 'tc-q10', 'tc-q18', 'tc-q19', 'tc-q20'], 'secondary'),
   ],
-  questionIds: ['tc-q1', 'tc-q2', 'tc-q3', 'tc-q4', 'tc-q5', 'tc-q6', 'tc-q7', 'tc-q8', 'tc-q9', 'tc-q10'],
+  questionIds: ['tc-q1', 'tc-q2', 'tc-q3', 'tc-q4', 'tc-q5', 'tc-q6', 'tc-q7', 'tc-q8', 'tc-q9', 'tc-q10', 'tc-q11', 'tc-q12', 'tc-q13', 'tc-q14', 'tc-q15', 'tc-q16', 'tc-q17', 'tc-q18', 'tc-q19', 'tc-q20'],
   rewards: [
     reward('virtual-job-offer', 'Virtual Job Offer', 'collectible', 'rewards.collectibles.job-offer'),
     reward('international-engineer-badge', 'International Engineer Badge', 'badge', 'ui.indicators.shield-green'),
@@ -219,10 +219,10 @@ const golfClub: CheckpointConfig = {
     stage(GC, 'future', ['meet new people', 'professional and business network'], [`${GC}-calendar`], ['will', 'be-going-to']),
   ],
   miniGames: [
-    game(GC, 'grammar-golf', 'Grammar Golf', 'Pick the hole with the correct answer and take the shot.', ['gc-q1', 'gc-q2', 'gc-q3', 'gc-q4', 'gc-q5', 'gc-q6', 'gc-q7']),
-    game(GC, 'memory-match', 'Future Match', 'Match words and structures, and answer what John said.', ['gc-q8', 'gc-q9', 'gc-q10'], 'secondary'),
+    game(GC, 'grammar-golf', 'Grammar Golf', 'Pick the hole with the correct answer and take the shot.', ['gc-q1', 'gc-q2', 'gc-q3', 'gc-q4', 'gc-q5', 'gc-q6', 'gc-q7', 'gc-q11', 'gc-q12', 'gc-q13', 'gc-q14', 'gc-q15', 'gc-q16', 'gc-q17']),
+    game(GC, 'memory-match', 'Future Match', 'Match words and structures, and answer what John said.', ['gc-q8', 'gc-q9', 'gc-q10', 'gc-q18', 'gc-q19', 'gc-q20'], 'secondary'),
   ],
-  questionIds: ['gc-q1', 'gc-q2', 'gc-q3', 'gc-q4', 'gc-q5', 'gc-q6', 'gc-q7', 'gc-q8', 'gc-q9', 'gc-q10'],
+  questionIds: ['gc-q1', 'gc-q2', 'gc-q3', 'gc-q4', 'gc-q5', 'gc-q6', 'gc-q7', 'gc-q8', 'gc-q9', 'gc-q10', 'gc-q11', 'gc-q12', 'gc-q13', 'gc-q14', 'gc-q15', 'gc-q16', 'gc-q17', 'gc-q18', 'gc-q19', 'gc-q20'],
   rewards: [
     reward('golden-golf-club', 'Golden Golf Club', 'collectible', 'rewards.collectibles.golden-golf-club'),
     reward('golf-champion-badge', 'Golf Champion Badge', 'badge', 'ui.indicators.star-badge'),
@@ -261,10 +261,10 @@ const musicStudio: CheckpointConfig = {
     }),
   ],
   miniGames: [
-    game(MS, 'rhythm', 'Grammar Rhythm', 'Complete sentences with just, already and yet. Each correct answer activates an instrument.', ['ms-q1', 'ms-q2', 'ms-q3', 'ms-q4', 'ms-q5', 'ms-q6', 'ms-q7']),
-    game(MS, 'memory-match', 'Memory Match', 'Match expressions with the right sentences, and answer what John said.', ['ms-q8', 'ms-q9', 'ms-q10'], 'secondary'),
+    game(MS, 'rhythm', 'Grammar Rhythm', 'Complete sentences with just, already and yet. Each correct answer activates an instrument.', ['ms-q1', 'ms-q2', 'ms-q3', 'ms-q4', 'ms-q5', 'ms-q6', 'ms-q7', 'ms-q11', 'ms-q12', 'ms-q13', 'ms-q14', 'ms-q15', 'ms-q16', 'ms-q17']),
+    game(MS, 'memory-match', 'Memory Match', 'Match expressions with the right sentences, and answer what John said.', ['ms-q8', 'ms-q9', 'ms-q10', 'ms-q18', 'ms-q19', 'ms-q20'], 'secondary'),
   ],
-  questionIds: ['ms-q1', 'ms-q2', 'ms-q3', 'ms-q4', 'ms-q5', 'ms-q6', 'ms-q7', 'ms-q8', 'ms-q9', 'ms-q10'],
+  questionIds: ['ms-q1', 'ms-q2', 'ms-q3', 'ms-q4', 'ms-q5', 'ms-q6', 'ms-q7', 'ms-q8', 'ms-q9', 'ms-q10', 'ms-q11', 'ms-q12', 'ms-q13', 'ms-q14', 'ms-q15', 'ms-q16', 'ms-q17', 'ms-q18', 'ms-q19', 'ms-q20'],
   rewards: [
     reward('golden-drumsticks', 'Golden Drumsticks', 'collectible', 'rewards.collectibles.golden-drumsticks'),
     reward('music-master-badge', 'Music Master Badge', 'badge', 'ui.indicators.shield-red'),
@@ -303,10 +303,10 @@ const summerHouse: CheckpointConfig = {
     }),
   ],
   miniGames: [
-    game(SH, 'house-builder', 'Build Your Dream House', 'Every correct answer adds a new part of the house.', ['sh-q1', 'sh-q2', 'sh-q3', 'sh-q4', 'sh-q5', 'sh-q6', 'sh-q7']),
-    game(SH, 'timeline', 'Achievement Timeline', 'Sort John’s achievements and plans.', ['sh-q8', 'sh-q9', 'sh-q10'], 'secondary'),
+    game(SH, 'house-builder', 'Build Your Dream House', 'Every correct answer adds a new part of the house.', ['sh-q1', 'sh-q2', 'sh-q3', 'sh-q4', 'sh-q5', 'sh-q6', 'sh-q7', 'sh-q11', 'sh-q12', 'sh-q13', 'sh-q14', 'sh-q15', 'sh-q16', 'sh-q17']),
+    game(SH, 'timeline', 'Achievement Timeline', 'Sort John’s achievements and plans.', ['sh-q8', 'sh-q9', 'sh-q10', 'sh-q18', 'sh-q19', 'sh-q20'], 'secondary'),
   ],
-  questionIds: ['sh-q1', 'sh-q2', 'sh-q3', 'sh-q4', 'sh-q5', 'sh-q6', 'sh-q7', 'sh-q8', 'sh-q9', 'sh-q10'],
+  questionIds: ['sh-q1', 'sh-q2', 'sh-q3', 'sh-q4', 'sh-q5', 'sh-q6', 'sh-q7', 'sh-q8', 'sh-q9', 'sh-q10', 'sh-q11', 'sh-q12', 'sh-q13', 'sh-q14', 'sh-q15', 'sh-q16', 'sh-q17', 'sh-q18', 'sh-q19', 'sh-q20'],
   rewards: [
     reward('golden-house-key', 'Golden House Key', 'collectible', 'rewards.collectibles.golden-house-key'),
     reward('dream-builder-badge', 'Dream Builder Badge', 'badge', 'ui.indicators.star-badge'),
@@ -347,10 +347,10 @@ const cattleFarm: CheckpointConfig = {
     }),
   ],
   miniGames: [
-    game(CF, 'cattle-collector', 'Grow Your Herd', 'Earn cattle for your pasture with every correct answer. Goal: 200 head.', ['cf-q1', 'cf-q2', 'cf-q3', 'cf-q4', 'cf-q5', 'cf-q6', 'cf-q7']),
-    game(CF, 'multiple-choice', 'My Own Farm', 'Listen to John and answer questions about his farm and his future.', ['cf-q8', 'cf-q9', 'cf-q10'], 'secondary'),
+    game(CF, 'cattle-collector', 'Grow Your Herd', 'Earn cattle for your pasture with every correct answer. Goal: 200 head.', ['cf-q1', 'cf-q2', 'cf-q3', 'cf-q4', 'cf-q5', 'cf-q6', 'cf-q7', 'cf-q11', 'cf-q12', 'cf-q13', 'cf-q14', 'cf-q15', 'cf-q16', 'cf-q17']),
+    game(CF, 'multiple-choice', 'My Own Farm', 'Listen to John and answer questions about his farm and his future.', ['cf-q8', 'cf-q9', 'cf-q10', 'cf-q18', 'cf-q19', 'cf-q20'], 'secondary'),
   ],
-  questionIds: ['cf-q1', 'cf-q2', 'cf-q3', 'cf-q4', 'cf-q5', 'cf-q6', 'cf-q7', 'cf-q8', 'cf-q9', 'cf-q10'],
+  questionIds: ['cf-q1', 'cf-q2', 'cf-q3', 'cf-q4', 'cf-q5', 'cf-q6', 'cf-q7', 'cf-q8', 'cf-q9', 'cf-q10', 'cf-q11', 'cf-q12', 'cf-q13', 'cf-q14', 'cf-q15', 'cf-q16', 'cf-q17', 'cf-q18', 'cf-q19', 'cf-q20'],
   rewards: [
     reward('golden-cowboy-hat', 'Golden Cowboy Hat', 'collectible', 'rewards.collectibles.golden-cowboy-hat'),
     reward('cattle-king-badge', 'Cattle King Badge', 'badge', 'ui.indicators.shield-green'),
@@ -387,10 +387,10 @@ const europeanAdventure: CheckpointConfig = {
     stage(EU, 'future', ['financial stability first', 'visit European cities', 'unforgettable memories'], [`${EU}-ticket`, `${EU}-camera`], ['will', 'be-going-to', 'may', 'might', 'definitely']),
   ],
   miniGames: [
-    game(EU, 'passport-collector', 'Passport Adventure', 'Every correct answer unlocks a destination stamp.', ['eu-q1', 'eu-q2', 'eu-q3', 'eu-q4', 'eu-q5', 'eu-q6', 'eu-q7']),
-    game(EU, 'multiple-choice', 'Travel Itinerary', 'Plan the trip with the right future expressions.', ['eu-q8', 'eu-q9', 'eu-q10'], 'secondary'),
+    game(EU, 'passport-collector', 'Passport Adventure', 'Every correct answer unlocks a destination stamp.', ['eu-q1', 'eu-q2', 'eu-q3', 'eu-q4', 'eu-q5', 'eu-q6', 'eu-q7', 'eu-q11', 'eu-q12', 'eu-q13', 'eu-q14', 'eu-q15', 'eu-q16', 'eu-q17']),
+    game(EU, 'multiple-choice', 'Travel Itinerary', 'Plan the trip with the right future expressions.', ['eu-q8', 'eu-q9', 'eu-q10', 'eu-q18', 'eu-q19', 'eu-q20'], 'secondary'),
   ],
-  questionIds: ['eu-q1', 'eu-q2', 'eu-q3', 'eu-q4', 'eu-q5', 'eu-q6', 'eu-q7', 'eu-q8', 'eu-q9', 'eu-q10'],
+  questionIds: ['eu-q1', 'eu-q2', 'eu-q3', 'eu-q4', 'eu-q5', 'eu-q6', 'eu-q7', 'eu-q8', 'eu-q9', 'eu-q10', 'eu-q11', 'eu-q12', 'eu-q13', 'eu-q14', 'eu-q15', 'eu-q16', 'eu-q17', 'eu-q18', 'eu-q19', 'eu-q20'],
   rewards: [
     reward('golden-passport', 'Golden Passport', 'collectible', 'rewards.collectibles.golden-passport'),
     reward('world-explorer-badge', 'World Explorer Badge', 'badge', 'ui.indicators.shield-blue'),
@@ -420,7 +420,7 @@ const millionaireArena: CheckpointConfig = {
   isFinal: true,
 };
 
-/** Each checkpoint has 10 questions; a play shows this many at random (main mini-game first, then the secondary one). */
+/** Each checkpoint has 20 questions; a visit shows this many at random (main mini-game first, then the secondary one). */
 export const QUESTIONS_PER_PLAY = { main: 3, secondary: 2 } as const;
 
 export const BUCKET_LIST_WORLD: AdventureWorld = {

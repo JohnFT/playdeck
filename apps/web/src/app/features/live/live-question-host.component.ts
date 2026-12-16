@@ -20,18 +20,31 @@ const COLORS = ['bg-sky-500', 'bg-leaf-500', 'bg-gold-500', 'bg-royal-500'];
   selector: 'bla-live-question-host',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [MiniGameProgressComponent, DrumKitComponent, HouseBuildComponent, DreamSceneComponent],
+  styles: `
+    .fade-bottom {
+      mask-image: linear-gradient(to bottom, #000 calc(100% - 1.5rem), transparent);
+    }
+  `,
   template: `
-    <section class="parchment-framed mx-auto flex h-full w-full max-w-6xl flex-col px-[6%] pb-[4%] pt-[5%]" [attr.aria-label]="config().title">
+    <section class="parchment-framed mx-auto flex h-full w-full max-w-6xl flex-col px-[5%] pb-[3%] pt-[4%]" [attr.aria-label]="config().title">
       <header class="flex items-start justify-between gap-4">
         <div>
           <h2 class="font-display text-3xl text-royal-700">{{ config().title }}</h2>
           <p class="font-bold text-wood-700">Players answer on their phones · question {{ index() + 1 }} / {{ config().questionIds.length }}</p>
         </div>
-        @if (q() && !reveal()) {
-          <div class="flex items-center gap-3" role="timer">
-            <img src="/assets/ui/indicators/timer.png" alt="" class="h-12" />
-            <span class="font-display text-4xl" [class.text-berry-500]="remaining() <= 5">{{ remaining() }}</span>
-            <span class="rounded-full bg-royal-700 px-4 py-1 font-display text-xl text-white">{{ host.answered() }}/{{ host.connectedCount() }} answered</span>
+        <!-- Controls live up here (where the timer is) so the whole card below stays free for the question -->
+        @if (q()) {
+          <div class="flex shrink-0 items-center gap-3">
+            @if (!reveal()) {
+              <div class="flex items-center gap-3" role="timer">
+                <img src="/assets/ui/indicators/timer.png" alt="" class="h-12" />
+                <span class="font-display text-4xl" [class.text-berry-500]="remaining() <= 5">{{ remaining() }}</span>
+                <span class="rounded-full bg-royal-700 px-4 py-1 font-display text-xl text-white">{{ host.answered() }}/{{ host.connectedCount() }} answered</span>
+              </div>
+              <button type="button" class="game-btn game-btn--purple" (click)="host.revealNow()">Reveal answer</button>
+            } @else {
+              <button type="button" class="game-btn game-btn--green min-w-56" (click)="next()">{{ index() + 1 < config().questionIds.length ? 'Next question ▶' : 'Finish ▶' }}</button>
+            }
           </div>
         }
       </header>
@@ -41,7 +54,8 @@ const COLORS = ['bg-sky-500', 'bg-leaf-500', 'bg-gold-500', 'bg-royal-500'];
           <bla-mini-game-progress [type]="config().type" [done]="groupDone()" [steps]="config().questionIds.length" />
         </div>
       }
-      <div class="mt-4 min-h-0 flex-1 overflow-y-auto">
+      <!-- Scrolls when needed; the soft fade at the bottom says "there is more" instead of a hard cut -->
+      <div class="fade-bottom mt-4 min-h-0 flex-1 overflow-y-auto pb-6">
         @if (!q()) {
           <div class="grid h-full place-items-center text-center">
             <div>
@@ -149,15 +163,6 @@ const COLORS = ['bg-sky-500', 'bg-leaf-500', 'bg-gold-500', 'bg-royal-500'];
         }
       </div>
 
-      @if (q()) {
-        <div class="mt-3 flex justify-end gap-3">
-          @if (!reveal()) {
-            <button type="button" class="game-btn game-btn--purple" (click)="host.revealNow()">Reveal answer</button>
-          } @else {
-            <button type="button" class="game-btn game-btn--green min-w-56" (click)="next()">{{ index() + 1 < config().questionIds.length ? 'Next question ▶' : 'Finish ▶' }}</button>
-          }
-        </div>
-      }
     </section>
   `,
 })

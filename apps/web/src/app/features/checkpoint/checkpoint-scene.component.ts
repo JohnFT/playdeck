@@ -16,19 +16,31 @@ import { MillionaireHostComponent } from '../live/millionaire-host.component';
 
 const pct = (v: number, total: number) => `${(v / total) * 100}%`;
 
-/** Per-tab random seed (sessionStorage), so the chosen questions survive a reload of the big screen. */
-function playSeed(key: string): number {
+/**
+ * Random seed for one visit to a checkpoint: a new draw every time the checkpoint is entered, kept in
+ * sessionStorage only until the visit ends, so a reload of the big screen mid-game keeps the same questions.
+ */
+const pickKey = (checkpointId: string) => `bla.pick.${checkpointId}`;
+function playSeed(checkpointId: string, gameId: string): number {
   let base: number;
   try {
-    base = Number(sessionStorage.getItem('bla.play-seed')) || 0;
+    base = Number(sessionStorage.getItem(pickKey(checkpointId))) || 0;
     if (!base) {
       base = Math.floor(Math.random() * 0x7fffffff) + 1;
-      sessionStorage.setItem('bla.play-seed', String(base));
+      sessionStorage.setItem(pickKey(checkpointId), String(base));
     }
   } catch {
     base = Math.floor(Math.random() * 0x7fffffff) + 1;
   }
-  return [...key].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, base);
+  return [...gameId].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, base);
+}
+/** The visit is over (rewards reached or left before playing): the next visit draws new questions. */
+function endVisit(checkpointId: string): void {
+  try {
+    sessionStorage.removeItem(pickKey(checkpointId));
+  } catch {
+    /* storage unavailable */
+  }
 }
 
 /**
@@ -65,7 +77,7 @@ function playSeed(key: string): number {
 
       <!-- Top bar -->
       <div class="absolute left-[1.5%] right-[1.5%] top-[2%] z-20 flex items-start justify-between gap-3">
-        <button type="button" (click)="exit.emit()" class="shrink-0" aria-label="Back to the map">
+        <button type="button" (click)="leave()" class="shrink-0" aria-label="Back to the map">
           <img src="/assets/ui/icons/home.png" alt="" class="h-[3.6cqw] min-h-9 drop-shadow" />
         </button>
         <div class="wood-plank px-[2.2cqw] pb-[0.9cqw] pt-[0.5cqw] text-center">
@@ -428,7 +440,7 @@ export class CheckpointSceneComponent {
     // Each play shows a random subset of the bank (3 main + 2 secondary), stable for this tab so a reload keeps the same questions.
     const pick = (g: MiniGameConfig): MiniGameConfig => ({
       ...g,
-      questionIds: seededShuffle(g.questionIds, playSeed(cp.id + g.id)).slice(0, g.role === 'main' ? QUESTIONS_PER_PLAY.main : QUESTIONS_PER_PLAY.secondary),
+      questionIds: seededShuffle(g.questionIds, playSeed(cp.id, g.id)).slice(0, g.role === 'main' ? QUESTIONS_PER_PLAY.main : QUESTIONS_PER_PLAY.secondary),
     });
     const ordered = [...cp.miniGames].sort((a, b) => (a.role === b.role ? 0 : a.role === 'main' ? -1 : 1)).map(pick);
     const banked = new Set(cp.miniGames.flatMap((g) => g.questionIds));
@@ -497,11 +509,21 @@ export class CheckpointSceneComponent {
     if (this.gameIndex() + 1 < this.games().length) this.gameIndex.update((i) => i + 1);
     else {
       this.audio.play('chest');
+      endVisit(this.checkpoint().id);
       this.store.step.set('rewards');
     }
   }
 
+  /** Back to the map from the top bar: the next visit draws new questions. */
+  protected leave(): void {
+    endVisit(this.checkpoint().id);
+    this.exit.emit();
+  }
+
   protected escape(): void {
-    if (this.store.step() === 'explore' || this.store.step() === 'arrival') this.exit.emit();
+    if (this.store.step() === 'explore' || this.store.step() === 'arrival') {
+      endVisit(this.checkpoint().id);
+      this.exit.emit();
+    }
   }
 }

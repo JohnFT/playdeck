@@ -53,10 +53,10 @@ const COWS = [
       }
       @default {
         <div class="absolute inset-0 grid place-items-center">
-          <img src="/assets/ui/indicators/lock.png" alt="" class="lock h-[62%]" [class.lock--open]="count() >= 5" />
+          <img src="/assets/ui/indicators/lock.png" alt="" class="lock h-[52%]" [class.lock--open]="count() >= 5" />
           @for (k of keys(); track $index; let i = $index; let last = $last) {
-            <img src="/assets/rewards/collectibles/golden-key.png" alt="" class="key absolute h-[34%]" [class.key--new]="last && active()"
-              [style.left.%]="50 + 38 * cos(i)" [style.top.%]="46 + 34 * sin(i)" />
+            <img src="/assets/rewards/collectibles/golden-key.png" alt="" class="key absolute h-[26%]" [class.key--new]="last && active()"
+              [style.left.%]="50 + 36 * cos(i)" [style.top.%]="52 + 30 * sin(i)" />
           }
         </div>
       }
