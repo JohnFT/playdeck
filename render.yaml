@@ -13,12 +13,9 @@ services:
     envVars:
       - key: NODE_VERSION
         value: 22
-      # Web app address for the join QR code (the static site's host name).
+      # Public web address for the join QR code. (fromService `host` gives Render's internal name, not the public URL.)
       - key: PUBLIC_WEB_URL
-        fromService:
-          type: web
-          name: playdeck-web
-          property: host
+        value: https://playdeck-web.onrender.com
 
   - type: web
     name: playdeck-web
@@ -28,12 +25,9 @@ services:
     envVars:
       - key: NODE_VERSION
         value: 22
-      # Live API address, written into config.js at build time.
+      # Public live API address, written into config.js at build time.
       - key: PLAYDECK_API_URL
-        fromService:
-          type: web
-          name: playdeck-api
-          property: host
+        value: https://playdeck-api.onrender.com
     headers:
       - path: /config.js
         name: Cache-Control
