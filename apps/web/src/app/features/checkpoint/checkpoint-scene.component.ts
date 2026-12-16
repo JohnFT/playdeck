@@ -17,17 +17,21 @@ import { MillionaireHostComponent } from '../live/millionaire-host.component';
 const pct = (v: number, total: number) => `${(v / total) * 100}%`;
 
 /**
- * Random seed for one visit to a checkpoint: a new draw every time the checkpoint is entered, kept in
- * sessionStorage only until the visit ends, so a reload of the big screen mid-game keeps the same questions.
+ * Random seed for one visit to a checkpoint: a new draw every time the checkpoint is entered. It is kept in
+ * sessionStorage only so a *reload* of the big screen mid-game keeps the same questions; any other way out
+ * (component destroyed) clears it, and a stale one (over 2 h) is ignored.
  */
-const pickKey = (checkpointId: string) => `bla.pick.${checkpointId}`;
+// Scoped to the page path (/host/<session>/adventure or /practice): a new live session always draws fresh.
+const pickKey = (checkpointId: string) => `bla.pick.${typeof location === 'undefined' ? '' : location.pathname}.${checkpointId}`;
+const PICK_TTL_MS = 2 * 60 * 60 * 1000;
 function playSeed(checkpointId: string, gameId: string): number {
   let base: number;
   try {
-    base = Number(sessionStorage.getItem(pickKey(checkpointId))) || 0;
-    if (!base) {
+    const [seed, at] = (sessionStorage.getItem(pickKey(checkpointId)) ?? '').split(':').map(Number);
+    if (seed && at && Date.now() - at < PICK_TTL_MS) base = seed;
+    else {
       base = Math.floor(Math.random() * 0x7fffffff) + 1;
-      sessionStorage.setItem(pickKey(checkpointId), String(base));
+      sessionStorage.setItem(pickKey(checkpointId), `${base}:${Date.now()}`);
     }
   } catch {
     base = Math.floor(Math.random() * 0x7fffffff) + 1;
@@ -451,6 +455,8 @@ export class CheckpointSceneComponent {
   });
 
   constructor() {
+    // Leaving the checkpoint any way except a page reload (which never destroys components) ends the visit.
+    inject(DestroyRef).onDestroy(() => endVisit(this.checkpoint().id));
     effect(() => {
       const cp = this.checkpoint();
       untracked(() => {
