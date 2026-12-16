@@ -324,8 +324,10 @@ export class GameGateway implements OnGatewayDisconnect, OnModuleDestroy, OnAppl
 
 /** Phones can't open "localhost": swap it for this machine's LAN address so the QR code works. */
 export function lanOrigin(origin: string | undefined): string {
-  const fallback = process.env['PUBLIC_WEB_URL'] ?? 'http://localhost:4200';
-  if (process.env['PUBLIC_WEB_URL']) return process.env['PUBLIC_WEB_URL'];
+  // PUBLIC_WEB_URL may be a bare host name (Render's fromService host): assume https.
+  const pub = process.env['PUBLIC_WEB_URL']?.trim().replace(/\/$/, '');
+  if (pub) return /^https?:\/\//.test(pub) ? pub : `https://${pub}`;
+  const fallback = 'http://localhost:4200';
   let url: URL;
   try {
     url = new URL(origin ?? fallback);

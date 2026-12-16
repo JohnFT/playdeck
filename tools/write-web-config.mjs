@@ -4,7 +4,9 @@ import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const out = process.argv[2] ?? 'dist/web/browser';
-const api = (process.env.PLAYDECK_API_URL ?? '').trim().replace(/\/$/, '');
+const raw = (process.env.PLAYDECK_API_URL ?? '').trim().replace(/\/$/, '');
+// Render passes a bare host name (playdeck-api.onrender.com): assume https.
+const api = raw && !/^https?:\/\//.test(raw) ? `https://${raw}` : raw;
 writeFileSync(
   join(out, 'config.js'),
   api ? `window.BLA_API_URL = ${JSON.stringify(api)};\n` : '// No PLAYDECK_API_URL set: practice mode only (live mode needs the API).\n',

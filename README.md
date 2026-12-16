@@ -11,14 +11,12 @@ The first deck is **My Bucket List Adventure**: an English-practice presentation
 scoring, ranking, reconnection, rewards) and the Millionaire final (ladder, lifelines, podium). Also playable
 alone in practice mode. See `docs/PRODUCT_REQUIREMENTS.md` and `docs/BACKLOG.md`.
 
-## Deploy (static web + Render)
-- **Web → Cloudflare Pages / Netlify / Vercel.** `npm run build:static` builds a static site into
-  `apps/web/dist/static/browser` (with `_redirects` for Cloudflare/Netlify and `vercel.json` for Vercel).
-  Install command: `npm ci && npm --prefix apps/web ci`. Set `PLAYDECK_API_URL` to the API's URL to enable
-  live mode; without it the site runs in practice mode.
-- **Live API → Render.** Static hosts can't keep websockets open, so the NestJS + Socket.IO server runs on Render
-  (`render.yaml`). Set `PUBLIC_WEB_URL` to the web URL so the join QR code points to it. Free Render sleeps when
-  idle: opening `/host` wakes it — do it a couple of minutes before presenting.
+## Deploy (free, all on Render)
+`render.yaml` is a Render Blueprint: **New → Blueprint → JohnFT/playdeck** creates and wires two free services —
+`playdeck-web` (static site built with `npm run build:static`) and `playdeck-api` (NestJS + Socket.IO live server).
+Free web services sleep when idle: opening `/host` wakes the API — do it a couple of minutes before presenting.
+The static build also works on Cloudflare Pages / Netlify (`_redirects`) and Vercel (`vercel.json`): set
+`PLAYDECK_API_URL` to the API's URL there, and `PUBLIC_WEB_URL` on the API to the web URL.
 
 ## Present live (John on the big screen, audience on phones)
 ```bash

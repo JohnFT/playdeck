@@ -1,4 +1,7 @@
-# Live-mode API (NestJS + Socket.IO) on Render. Vercel can't keep websockets open, so the API runs here.
+# PlayDeck on Render (free): one Blueprint creates both services and wires them together.
+#  - playdeck-web: the static web app (presenter screen, phones, practice mode)
+#  - playdeck-api: the live server (NestJS + Socket.IO; static hosts can't keep websockets open)
+# Free web services sleep after ~15 min idle: open /host a couple of minutes before presenting to wake it.
 services:
   - type: web
     name: playdeck-api
@@ -10,6 +13,41 @@ services:
     envVars:
       - key: NODE_VERSION
         value: 22
-      # The web app's public URL (used for the join QR code), e.g. https://playdeck.vercel.app
+      # Web app address for the join QR code (the static site's host name).
       - key: PUBLIC_WEB_URL
-        sync: false
+        fromService:
+          type: web
+          name: playdeck-web
+          property: host
+
+  - type: web
+    name: playdeck-web
+    runtime: static
+    buildCommand: npm ci && npm --prefix apps/web ci && npm run build:static
+    staticPublishPath: apps/web/dist/static/browser
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      # Live API address, written into config.js at build time.
+      - key: PLAYDECK_API_URL
+        fromService:
+          type: web
+          name: playdeck-api
+          property: host
+    headers:
+      - path: /config.js
+        name: Cache-Control
+        value: no-cache
+    routes:
+      - type: rewrite
+        source: /play/*
+        destination: /index.csr.html
+      - type: rewrite
+        source: /host/*
+        destination: /index.csr.html
+      - type: rewrite
+        source: /join/*
+        destination: /index.csr.html
+      - type: rewrite
+        source: /results/*
+        destination: /index.csr.html
