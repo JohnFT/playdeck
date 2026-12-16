@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, afterNextRender, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { LiveSocket } from '../../core/websocket/live-socket.service';
+import { LiveSocket, apiUrl } from '../../core/websocket/live-socket.service';
 import { HostSessionStore } from '../live/host-session.store';
 
 /** Creates a live session and hands John the host key (kept only in this browser). */
@@ -33,6 +33,13 @@ export class HostPage {
   private readonly router = inject(Router);
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
+
+  constructor() {
+    // Wake the live server as soon as the presenter opens this page (free hosting sleeps when idle).
+    afterNextRender(() => {
+      void fetch(`${apiUrl()}/health`, { cache: 'no-store' }).catch(() => undefined);
+    });
+  }
 
   protected async create(): Promise<void> {
     this.busy.set(true);
