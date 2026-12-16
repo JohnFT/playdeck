@@ -135,7 +135,7 @@ const englishAcademy: CheckpointConfig = {
     game(EA, 'sentence-builder', 'Unlock the Words', 'Put the words in order to build a correct sentence. Each correct sentence unlocks a golden key.', ['ea-q1', 'ea-q2', 'ea-q3', 'ea-q4', 'ea-q5', 'ea-q6', 'ea-q7', 'ea-q11', 'ea-q12', 'ea-q13', 'ea-q14', 'ea-q15', 'ea-q16', 'ea-q17']),
     game(EA, 'multiple-choice', 'Fix the Mistake', 'Find and correct the grammar mistake, or answer what John said.', ['ea-q8', 'ea-q9', 'ea-q10', 'ea-q18', 'ea-q19', 'ea-q20'], 'secondary'),
   ],
-  // 20 questions (14 main + 6 secondary); each visit draws 5 at random (QUESTIONS_PER_PLAY).
+  // 20 questions (14 main + 6 secondary); each visit draws up to 5 at random (questionsPerPlay).
   questionIds: ['ea-q1', 'ea-q2', 'ea-q3', 'ea-q4', 'ea-q5', 'ea-q6', 'ea-q7', 'ea-q8', 'ea-q9', 'ea-q10', 'ea-q11', 'ea-q12', 'ea-q13', 'ea-q14', 'ea-q15', 'ea-q16', 'ea-q17', 'ea-q18', 'ea-q19', 'ea-q20'],
   rewards: [
     reward('golden-key', 'Golden Key', 'collectible', 'rewards.collectibles.golden-key'),
@@ -420,8 +420,15 @@ const millionaireArena: CheckpointConfig = {
   isFinal: true,
 };
 
-/** Each checkpoint has 20 questions; a visit shows this many at random (main mini-game first, then the secondary one). */
-export const QUESTIONS_PER_PLAY = { main: 3, secondary: 2 } as const;
+/** Each checkpoint has 20 questions; a visit shows at most this many at random (main mini-game first, then the secondary one). */
+export const MAX_QUESTIONS_PER_PLAY = 5;
+
+/** How a visit's questions are split between the main and the secondary mini-game: 5 → 3 + 2, 4 → 2 + 2, 1 → 1 + 0, 0 → none. */
+export function questionsPerPlay(total: number = MAX_QUESTIONS_PER_PLAY): { main: number; secondary: number } {
+  const n = Number.isFinite(total) ? Math.min(MAX_QUESTIONS_PER_PLAY, Math.max(0, Math.round(total))) : MAX_QUESTIONS_PER_PLAY;
+  const main = Math.ceil(n / 2);
+  return { main, secondary: n - main };
+}
 
 export const BUCKET_LIST_WORLD: AdventureWorld = {
   id: 'bucket-list',

@@ -7,7 +7,7 @@ Main mini-game (3 questions) → Secondary game (1 question) → Rewards (chest,
 Continue (the character walks to the next station on its own).
 
 **10 questions per checkpoint, 5 shown per play.** Each checkpoint banks 7 questions for its main mini-game
-and 3 for the secondary one; a play picks 3 + 2 at random (`QUESTIONS_PER_PLAY`), stable per browser tab so a
+and 3 for the secondary one; a play picks 3 + 2 at random (`questionsPerPlay`; a live host can lower it to 0–5 per checkpoint), stable per browser tab so a
 reload of the big screen keeps the same ones. The Millionaire final has its own 15 questions (`mf-q*`), never
 asked in the checkpoints. Clues carry ordered speaking helps: have been → have already → haven't … yet →
 am going to → will → may. (A "Listening challenge" is added automatically only if a checkpoint lists questions

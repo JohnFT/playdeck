@@ -1,2 +1,2 @@
-export { BUCKET_LIST_WORLD, QUESTIONS_PER_PLAY } from './bucket-list.world';
+export { BUCKET_LIST_WORLD, MAX_QUESTIONS_PER_PLAY, questionsPerPlay } from './bucket-list.world';
 export * from './assets';

@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validateQuestion } from '@bla/game-rules';
-import { ASSET_MANIFEST, BUCKET_LIST_WORLD, hasAsset } from './index';
+import { ASSET_MANIFEST, BUCKET_LIST_WORLD, hasAsset, questionsPerPlay } from './index';
 import { BUCKET_LIST_QUESTIONS, QUESTIONS_BY_ID } from './questions';
 
 const cps = BUCKET_LIST_WORLD.checkpoints;
@@ -75,5 +75,16 @@ describe('asset manifest', () => {
     const sprite = ASSET_MANIFEST.find((a) => a.category === 'sprite-sheet')!;
     expect(sprite.anchor).toEqual({ x: 0.5, y: 1 });
     expect(sprite.frames).toContain('walk-1');
+  });
+});
+
+describe('questionsPerPlay', () => {
+  it('splits 0–5 questions between the main and the secondary mini-game', () => {
+    expect(questionsPerPlay()).toEqual({ main: 3, secondary: 2 });
+    expect(questionsPerPlay(5)).toEqual({ main: 3, secondary: 2 });
+    expect(questionsPerPlay(4)).toEqual({ main: 2, secondary: 2 });
+    expect(questionsPerPlay(1)).toEqual({ main: 1, secondary: 0 });
+    expect(questionsPerPlay(0)).toEqual({ main: 0, secondary: 0 });
+    expect(questionsPerPlay(9)).toEqual({ main: 3, secondary: 2 });
   });
 });

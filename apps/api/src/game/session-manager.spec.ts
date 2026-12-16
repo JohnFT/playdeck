@@ -222,6 +222,17 @@ describe('session settings', () => {
     expect(code(() => m.updateSettings(s, { allowLateJoin: 'yes' as never }))).toBe('VALIDATION');
   });
 
+  it('lets the host pick 0 to 5 questions per checkpoint', () => {
+    const m = new SessionManager();
+    const s = m.create('http://x');
+    expect(s.settings.questionsPerCheckpoint).toBe(5);
+    expect(m.updateSettings(s, { questionsPerCheckpoint: 0 }).questionsPerCheckpoint).toBe(0);
+    expect(m.updateSettings(s, { questionsPerCheckpoint: 3 }).questionsPerCheckpoint).toBe(3);
+    expect(code(() => m.updateSettings(s, { questionsPerCheckpoint: 6 }))).toBe('VALIDATION');
+    expect(code(() => m.updateSettings(s, { questionsPerCheckpoint: -1 }))).toBe('VALIDATION');
+    expect(code(() => m.updateSettings(s, { questionsPerCheckpoint: 2.5 }))).toBe('VALIDATION');
+  });
+
   it('cannot lower the limit below the players already in', () => {
     const m = new SessionManager();
     const s = m.create('http://x');

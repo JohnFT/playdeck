@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
-import { QUESTIONS_PER_PLAY, assetById } from '@bla/adventure-config';
+import { assetById, questionsPerPlay } from '@bla/adventure-config';
 import { seededShuffle } from '@bla/game-rules';
 import { QUESTIONS_BY_ID } from '@bla/adventure-config/questions';
 import type { CheckpointConfig, InteractiveClue, MiniGameConfig, QuestionDefinition } from '@bla/game-models';
@@ -223,7 +223,11 @@ function endVisit(checkpointId: string): void {
 
           <div class="absolute bottom-[3%] left-1/2 z-20 -translate-x-1/2">
             <button type="button" class="game-btn !text-[1.5cqw]" [class]="store.allFound() ? 'game-btn--green animate-float-soft' : 'game-btn--yellow'" (click)="startGames()">
-              Play: {{ games()[0].title }} ▶
+              @if (games().length) {
+                Play: {{ games()[0].title }} ▶
+              } @else {
+                Finish ▶
+              }
               @if (!store.allFound()) {
                 <span class="text-[1cqw] opacity-80">({{ store.requiredTotal() - store.requiredFound() }} clues left)</span>
               }
@@ -441,10 +445,13 @@ export class CheckpointSceneComponent {
   /** Main mini-game, then secondary ones, then a listening round built from the remaining questions. */
   protected readonly games = computed<MiniGameConfig[]>(() => {
     const cp = this.checkpoint();
-    // Each play shows a random subset of the bank (3 main + 2 secondary), stable for this tab so a reload keeps the same questions.
+    // Each play shows a random subset of the bank (up to 3 main + 2 secondary; a live host picks 0–5), stable for this tab so a reload keeps the same questions.
+    const total = this.live() ? this.liveHost?.snapshot()?.settings.questionsPerCheckpoint : undefined;
+    const per = questionsPerPlay(total);
+    if (per.main + per.secondary === 0) return [];
     const pick = (g: MiniGameConfig): MiniGameConfig => ({
       ...g,
-      questionIds: seededShuffle(g.questionIds, playSeed(cp.id, g.id)).slice(0, g.role === 'main' ? QUESTIONS_PER_PLAY.main : QUESTIONS_PER_PLAY.secondary),
+      questionIds: seededShuffle(g.questionIds, playSeed(cp.id, g.id)).slice(0, g.role === 'main' ? per.main : per.secondary),
     });
     const ordered = [...cp.miniGames].sort((a, b) => (a.role === b.role ? 0 : a.role === 'main' ? -1 : 1)).map(pick);
     const banked = new Set(cp.miniGames.flatMap((g) => g.questionIds));
@@ -503,6 +510,13 @@ export class CheckpointSceneComponent {
     this.audio.play('whoosh');
     this.store.focusedClueId.set(null);
     this.gameIndex.set(0);
+    if (!this.games().length) {
+      // No questions this session: straight to the rewards.
+      this.audio.play('chest');
+      endVisit(this.checkpoint().id);
+      this.store.step.set('rewards');
+      return;
+    }
     this.store.step.set('minigame');
   }
 

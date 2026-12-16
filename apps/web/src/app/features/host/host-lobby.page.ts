@@ -42,7 +42,8 @@ import { AudioStore } from '../../stores/audio.store';
               <div>
                 <h2 class="font-display text-outline text-3xl text-gold-300">Waiting for players…</h2>
                 <p class="text-sm font-bold text-parchment-100" aria-live="polite">
-                  Up to {{ s.settings.maxParticipants }} players · {{ s.settings.allowLateJoin ? 'late joining on' : 'no late joining' }} · {{ timeLabel(s.settings.questionTimeMultiplier) }} timers
+                  Up to {{ s.settings.maxParticipants }} players · {{ s.settings.allowLateJoin ? 'late joining on' : 'no late joining' }} · {{ timeLabel(s.settings.questionTimeMultiplier) }} timers ·
+                  {{ s.settings.questionsPerCheckpoint ? s.settings.questionsPerCheckpoint + ' questions per checkpoint' : 'no checkpoint questions' }}
                 </p>
               </div>
               <div class="flex items-center gap-2">
@@ -92,6 +93,16 @@ import { AudioStore } from '../../stores/audio.store';
                     }
                   </div>
                   <p class="mt-1 text-xs font-bold text-wood-500">A 20-second question gets {{ 20 * s.settings.questionTimeMultiplier }} s</p>
+                </div>
+
+                <div>
+                  <p class="font-display text-lg text-royal-700">Questions per checkpoint</p>
+                  <div class="mt-1 flex flex-wrap gap-1.5" role="radiogroup" aria-label="Questions per checkpoint">
+                    @for (n of questionCounts; track n) {
+                      <button type="button" role="radio" class="seg" [class.seg--on]="s.settings.questionsPerCheckpoint === n" [attr.aria-checked]="s.settings.questionsPerCheckpoint === n" (click)="save({ questionsPerCheckpoint: n })">{{ n === 0 ? 'None' : n }}</button>
+                    }
+                  </div>
+                  <p class="mt-1 text-xs font-bold text-wood-500">{{ s.settings.questionsPerCheckpoint ? 'Drawn at random from each checkpoint’s 20' : 'Explore the clues and go straight to the rewards' }}</p>
                 </div>
 
                 <div>
@@ -218,6 +229,11 @@ export class HostLobbyPage {
   protected readonly settingsOpen = signal(false);
   protected readonly settingsError = signal<string | null>(null);
   protected readonly limits = SETTINGS_LIMITS;
+  /** 0 (no questions) up to 5. */
+  protected readonly questionCounts = Array.from(
+    { length: SETTINGS_LIMITS.questionsPerCheckpoint.max - SETTINGS_LIMITS.questionsPerCheckpoint.min + 1 },
+    (_, i) => SETTINGS_LIMITS.questionsPerCheckpoint.min + i,
+  );
   protected readonly lifelines: { id: Lifeline; label: string }[] = [
     { id: 'fifty-fifty', label: '50:50' },
     { id: 'audience-poll', label: 'Audience poll' },

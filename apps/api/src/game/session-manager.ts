@@ -120,6 +120,7 @@ export class SessionManager {
         continue;
       }
       for (const p of s.participants.values()) p.connected = false; // they reconnect with their tokens
+      s.settings = { ...DEFAULT_SESSION_SETTINGS, ...s.settings }; // sessions saved before a setting existed get its default
       this.sessions.set(s.id, s);
       this.byPin.set(s.pin, s.id);
     }
@@ -212,6 +213,12 @@ export class SessionManager {
     if (patch.questionTimeMultiplier !== undefined) {
       if (!(SETTINGS_LIMITS.questionTimeMultiplier as readonly number[]).includes(patch.questionTimeMultiplier)) throw new GameError('VALIDATION');
       next.questionTimeMultiplier = patch.questionTimeMultiplier;
+    }
+    if (patch.questionsPerCheckpoint !== undefined) {
+      const n = patch.questionsPerCheckpoint;
+      const { min, max } = SETTINGS_LIMITS.questionsPerCheckpoint;
+      if (!Number.isInteger(n) || n < min || n > max) throw new GameError('VALIDATION');
+      next.questionsPerCheckpoint = n;
     }
     if (patch.lifelines !== undefined) {
       for (const [k, v] of Object.entries(patch.lifelines)) {

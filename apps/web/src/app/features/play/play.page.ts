@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { BUCKET_LIST_WORLD, QUESTIONS_PER_PLAY, assetById, johnFace } from '@bla/adventure-config';
+import { BUCKET_LIST_WORLD, assetById, johnFace, questionsPerPlay } from '@bla/adventure-config';
 import { avatarUrl } from '@bla/contracts';
 import type { RewardConfig } from '@bla/game-models';
 import { LiveSocket } from '../../core/websocket/live-socket.service';
@@ -432,7 +432,11 @@ export class PlayPage {
     return cp && !cp.isFinal ? (cp.miniGames.find((g) => g.role === 'main')?.type ?? null) : null;
   });
   /** Questions played at this checkpoint (a random subset of its bank). */
-  protected readonly progressSteps = computed(() => (this.checkpoint() ? QUESTIONS_PER_PLAY.main + QUESTIONS_PER_PLAY.secondary : 1));
+  protected readonly progressSteps = computed(() => {
+    if (!this.checkpoint()) return 1;
+    const per = questionsPerPlay(this.p.snapshot()?.settings.questionsPerCheckpoint);
+    return Math.max(1, per.main + per.secondary);
+  });
   protected readonly sceneType = computed<DreamSceneType | null>(() => {
     const t = this.padTheme();
     return t === 'cattle-collector' || t === 'passport-collector' || t === 'sentence-builder' ? t : null;

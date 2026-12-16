@@ -150,6 +150,8 @@ export interface SessionSettings {
   maxParticipants: number;
   allowLateJoin: boolean;
   questionTimeMultiplier: number;
+  /** Questions played at each dream checkpoint (0 = explore the clues only, no questions). */
+  questionsPerCheckpoint: number;
   lifelines: Record<Lifeline, boolean>;
 }
 
@@ -227,12 +229,14 @@ export type SettingsPatch = Partial<Omit<SessionSettings, 'lifelines'>> & { life
 export const SETTINGS_LIMITS = {
   maxParticipants: { min: 2, max: 200 },
   questionTimeMultiplier: [0.75, 1, 1.5, 2] as const,
+  questionsPerCheckpoint: { min: 0, max: 5 },
 };
 
 export const DEFAULT_SESSION_SETTINGS: SessionSettings = {
   maxParticipants: 60,
   allowLateJoin: true,
   questionTimeMultiplier: 1,
+  questionsPerCheckpoint: 5,
   lifelines: { 'fifty-fifty': true, 'audience-poll': true, 'extra-time': true },
 };
 
