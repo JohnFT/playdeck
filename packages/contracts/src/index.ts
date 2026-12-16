@@ -88,7 +88,9 @@ export interface SessionSnapshot {
   answeredCount: number;
   leaderboard: LeaderboardEntry[];
   settings: SessionSettings;
-  /** End-of-game ratings and game ideas from the audience. */
+  /** Phones show the rating form (opened by the host, or automatically when the final ends). */
+  feedbackOpen?: boolean;
+  /** Host only (host:attach): ratings and game ideas from the audience. */
   feedback?: FeedbackSummary;
 }
 
@@ -120,6 +122,8 @@ export interface FeedbackSummary {
   ideas: Record<string, number>;
   /** Latest comments (newest first). */
   comments: { displayName: string; text: string }[];
+  /** Every answer, newest first (host only). */
+  entries: { displayName: string; avatarId: string; rating: number; ideas: string[]; comment: string }[];
 }
 
 export interface ParticipantSelf {
@@ -183,6 +187,8 @@ export interface HostCommands {
   'checkpoint:complete': (e: Envelope<{ checkpointId: string }>, ack: (a: Ack<{ leaderboard: LeaderboardEntry[] }>) => void) => void;
   'checkpoint:exit': (e: Envelope, ack: (a: Ack) => void) => void;
   'session:complete': (e: Envelope, ack: (a: Ack<{ podium: LeaderboardEntry[] }>) => void) => void;
+  /** Ask every phone to rate the experience. */
+  'feedback:open': (e: Envelope, ack: (a: Ack<FeedbackSummary>) => void) => void;
 }
 
 // ------------------------------------------------ Participant → server

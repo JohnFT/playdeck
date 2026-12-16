@@ -266,3 +266,20 @@ describe('end-of-game feedback', () => {
     expect(code(() => m.submitFeedback(s, 'nobody', { rating: 3, ideas: [] }))).toBe('UNAUTHORIZED');
   });
 });
+
+describe('feedback form on phones', () => {
+  it('opens with the host button or when the session completes; the host gets every answer', () => {
+    const { m, s, ana } = setup();
+    expect(m.snapshot(s).feedbackOpen).toBe(false);
+    m.openFeedback(s);
+    expect(m.snapshot(s).feedbackOpen).toBe(true);
+    // Phones never receive other players' answers in the shared snapshot.
+    expect(m.snapshot(s).feedback).toBeUndefined();
+    const f = m.submitFeedback(s, ana.id, { rating: 4, ideas: ['Science lab'], comment: 'Fun!' });
+    expect(f.entries).toEqual([{ displayName: 'Ana', avatarId: ana.avatarId, rating: 4, ideas: ['Science lab'], comment: 'Fun!' }]);
+
+    const other = setup();
+    other.m.complete(other.s);
+    expect(other.m.snapshot(other.s).feedbackOpen).toBe(true);
+  });
+});

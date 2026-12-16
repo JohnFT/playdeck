@@ -56,7 +56,7 @@ export class GameGateway implements OnGatewayDisconnect, OnModuleDestroy, OnAppl
     return this.run(c, () => {
       const s = this.games.authorizeHost(p?.sessionId, p?.hostToken);
       this.bindHost(c, s);
-      return this.games.snapshot(s);
+      return { ...this.games.snapshot(s), feedback: this.games.feedbackSummary(s) };
     });
   }
 
@@ -193,6 +193,15 @@ export class GameGateway implements OnGatewayDisconnect, OnModuleDestroy, OnAppl
       this.emitHost(s, 'answer:accepted', { questionId: e.payload.questionId, ...r });
       if (this.games.allAnswered(s)) this.schedule(s, 700, () => this.doReveal(s));
       return { accepted: true };
+    });
+  }
+
+  @SubscribeMessage('feedback:open')
+  openFeedback(@ConnectedSocket() c: Sock, @MessageBody() e: Envelope): Ack {
+    return this.host(c, e, (s) => {
+      const summary = this.games.openFeedback(s);
+      this.broadcastSnapshot(s);
+      return summary;
     });
   }
 

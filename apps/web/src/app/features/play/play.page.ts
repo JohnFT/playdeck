@@ -238,6 +238,11 @@ const REWARDS = new Map<string, RewardConfig>(BUCKET_LIST_WORLD.checkpoints.flat
                     }
                   </section>
                 }
+              } @else if (p.snapshot()?.feedbackOpen) {
+                <!-- The host asked for ratings (or the game ended): shown again after a reload too -->
+                <section class="m-auto w-full max-w-sm text-center">
+                  <bla-rating-form #openRate class="block" [done]="!!me.feedbackSent" (submitted)="rate($event, openRate)" />
+                </section>
               } @else if (p.rewards().length) {
                 <section class="m-auto w-full max-w-sm text-center">
                   <img src="/assets/rewards/collectibles/treasure-chest.png?v=3" alt="" class="mx-auto h-32" />

@@ -88,6 +88,8 @@ export interface Session {
   finalQuestionIds: string[];
   /** participantId → end-of-game rating (missing in sessions saved before ratings existed). */
   feedback?: Record<string, { rating: number; ideas: string[]; comment: string; at: number }>;
+  /** Phones show the rating form. */
+  feedbackOpen?: boolean;
 }
 
 /** Accept answers a little after the deadline to absorb network latency. */
@@ -489,6 +491,7 @@ export class SessionManager {
   complete(s: Session): LeaderboardEntry[] {
     s.question = null;
     s.phase = 'SESSION_COMPLETED';
+    s.feedbackOpen = true; // phones ask for a rating right after the final results
     this.bump(s);
     const ranking = this.leaderboard(s, true);
     this.store?.saveResults(s, {
@@ -545,7 +548,7 @@ export class SessionManager {
         .map((p) => ({ participantId: p.id, displayName: p.displayName, avatarId: p.avatarId, score: this.score(s, p), rank: p.lastRank, delta: 0, finalCorrect: p.correct[FINAL_ID] ?? 0, finalPoints: p.raw[FINAL_ID] ?? 0 }))
         .sort((a, b) => b.score - a.score),
       settings: s.settings,
-      feedback: this.feedbackSummary(s),
+      feedbackOpen: !!s.feedbackOpen,
     };
   }
 
@@ -558,6 +561,13 @@ export class SessionManager {
     const comment = typeof input.comment === 'string' ? input.comment.trim().slice(0, 280) : '';
     (s.feedback ??= {})[participantId] = { rating, ideas, comment, at: this.now() };
     this.touch(s);
+    return this.feedbackSummary(s);
+  }
+
+  /** Host button: show the rating form on every phone (any time, e.g. right after the Millionaire final). */
+  openFeedback(s: Session): FeedbackSummary {
+    s.feedbackOpen = true;
+    this.bump(s);
     return this.feedbackSummary(s);
   }
 
@@ -575,6 +585,12 @@ export class SessionManager {
         .sort((a, b) => b[1].at - a[1].at)
         .slice(0, 12)
         .map(([pid, f]) => ({ displayName: s.participants.get(pid)?.displayName ?? 'Player', text: f.comment })),
+      entries: all
+        .sort((a, b) => b[1].at - a[1].at)
+        .map(([pid, f]) => {
+          const p = s.participants.get(pid);
+          return { displayName: p?.displayName ?? 'Player', avatarId: p?.avatarId ?? '', rating: f.rating, ideas: [...f.ideas], comment: f.comment };
+        }),
     };
   }
 

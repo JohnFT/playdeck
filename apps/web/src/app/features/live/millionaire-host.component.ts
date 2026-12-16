@@ -3,6 +3,7 @@ import { type LeaderboardEntry, PRIZE_LADDER, avatarUrl } from '@bla/contracts';
 import { AudioStore } from '../../stores/audio.store';
 import { HostSessionStore } from './host-session.store';
 import { FeedbackSummaryComponent } from './feedback-summary.component';
+import { RouterLink } from '@angular/router';
 
 const LETTERS = ['A', 'B', 'C', 'D'];
 /** Music supplied by the presenter: intro before the final, a suspense bed under each question. */
@@ -17,7 +18,7 @@ const QUESTION_BED = '/assets/audio/final/question.mp3';
 @Component({
   selector: 'bla-millionaire-host',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FeedbackSummaryComponent],
+  imports: [FeedbackSummaryComponent, RouterLink],
   host: { class: 'absolute inset-0 z-30 block overflow-hidden' },
   template: `
     <img src="/assets/checkpoints/millionaire-arena/approach.webp" alt="" class="absolute inset-0 h-full w-full object-cover" />
@@ -48,8 +49,12 @@ const QUESTION_BED = '/assets/audio/final/question.mp3';
             </li>
           }
         </ol>
-        <button type="button" class="game-btn game-btn--yellow mt-[2cqw]" (click)="closed.emit()">Back to the map</button>
-        <bla-feedback-summary class="absolute bottom-[3%] right-[2%] w-[27cqw]" [f]="host.feedback()" />
+        <div class="mt-[2cqw] flex flex-wrap justify-center gap-[1cqw]">
+          <button type="button" class="game-btn game-btn--purple" (click)="host.openFeedback()">⭐ Ask for feedback</button>
+          <a class="game-btn game-btn--green" [routerLink]="['/host', host.snapshot()?.sessionId, 'feedback']" target="_blank" rel="noopener">📋 Read all feedback</a>
+          <button type="button" class="game-btn game-btn--yellow" (click)="closed.emit()">Back to the map</button>
+        </div>
+        <bla-feedback-summary class="absolute left-[2%] top-[40%] w-[26cqw]" [f]="host.feedback()" />
       </section>
     } @else {
       <div class="relative grid h-full grid-cols-[1fr_19cqw] gap-[1.5cqw] p-[2cqw] pt-[5cqw] text-white">

@@ -98,4 +98,11 @@ export class HostSessionStore {
 
   revealNow = () => this.socket.send('answer:reveal', {});
   startFinal = () => this.socket.send('final:start', {});
+
+  /** Show the rating form on every phone; returns the current summary. */
+  async openFeedback() {
+    const r = await this.socket.send('feedback:open', {});
+    if (r.ok && r.data) this.feedback.set(r.data);
+    return r;
+  }
 }
