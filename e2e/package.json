@@ -1,0 +1,12 @@
+{
+  "name": "bla-e2e",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1",
+    "socket.io-client": "^4.8.4"
+  }
+}

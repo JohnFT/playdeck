@@ -1,0 +1,6 @@
+{
+  "name": "@bla/adventure-config",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts"
+}

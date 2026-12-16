@@ -1,0 +1,15 @@
+# Live-mode API (NestJS + Socket.IO) on Render. Vercel can't keep websockets open, so the API runs here.
+services:
+  - type: web
+    name: playdeck-api
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm --prefix apps/api ci
+    startCommand: npm --prefix apps/api start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      # The web app's public URL (used for the join QR code), e.g. https://playdeck.vercel.app
+      - key: PUBLIC_WEB_URL
+        sync: false

@@ -1,0 +1,1 @@
+24 original PNG illustrations. Asset sheets are composite images, not individually exported sprites. Backgrounds are flattened panoramas, not true independent parallax layers. European Adventure and Millionaire Arena are present in maps/mockups but not standalone checkpoint scenes.

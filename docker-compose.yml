@@ -1,0 +1,10 @@
+# Phase 4 adds: api (NestJS), postgres, redis.
+services:
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    ports:
+      - '4000:4000'
+    environment:
+      NG_ALLOWED_HOSTS: localhost,127.0.0.1

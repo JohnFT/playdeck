@@ -1,0 +1,6 @@
+{
+  "name": "@bla/game-models",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts"
+}

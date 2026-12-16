@@ -1,0 +1,6 @@
+{
+  "name": "@bla/contracts",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts"
+}

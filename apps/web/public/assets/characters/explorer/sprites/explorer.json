@@ -1,0 +1,134 @@
+{
+  "frames": {
+    "idle": {
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 93,
+        "h": 155
+      },
+      "sourceSize": {
+        "w": 93,
+        "h": 155
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 93,
+        "h": 155
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "walk-1": {
+      "frame": {
+        "x": 93,
+        "y": 0,
+        "w": 93,
+        "h": 155
+      },
+      "sourceSize": {
+        "w": 93,
+        "h": 155
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 93,
+        "h": 155
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "walk-2": {
+      "frame": {
+        "x": 186,
+        "y": 0,
+        "w": 93,
+        "h": 155
+      },
+      "sourceSize": {
+        "w": 93,
+        "h": 155
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 93,
+        "h": 155
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "walk-3": {
+      "frame": {
+        "x": 279,
+        "y": 0,
+        "w": 93,
+        "h": 155
+      },
+      "sourceSize": {
+        "w": 93,
+        "h": 155
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 93,
+        "h": 155
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "walk-4": {
+      "frame": {
+        "x": 372,
+        "y": 0,
+        "w": 93,
+        "h": 155
+      },
+      "sourceSize": {
+        "w": 93,
+        "h": 155
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 93,
+        "h": 155
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    }
+  },
+  "animations": {
+    "idle": [
+      "idle"
+    ],
+    "walk": [
+      "walk-1",
+      "walk-2",
+      "walk-3",
+      "walk-4"
+    ]
+  },
+  "meta": {
+    "image": "explorer.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 465,
+      "h": 155
+    },
+    "scale": "1"
+  }
+}

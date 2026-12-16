@@ -1,0 +1,21 @@
+{
+  "name": "playdeck",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vitest run && npm --prefix apps/api test",
+    "typecheck": "tsc -p tsconfig.base.json --noEmit",
+    "assets": "node tools/asset-pipeline/extract.mjs && node tools/asset-pipeline/extract-john.mjs && node tools/asset-pipeline/extract-stations.mjs && node tools/asset-pipeline/extract-rewards.mjs && node tools/asset-pipeline/extract-extras.mjs && node tools/asset-pipeline/extract-avatars.mjs && node tools/asset-pipeline/extract-busts.mjs",
+    "web": "npm --prefix apps/web start",
+    "web:build": "npm --prefix apps/web run build",
+    "build:vercel": "cd apps/web && npx ng build --output-mode static --output-path dist/vercel && node ../../tools/write-web-config.mjs dist/vercel/browser",
+    "live": "node tools/live.mjs",
+    "api": "npm --prefix apps/api run dev",
+    "e2e": "npm --prefix e2e test"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "5.9",
+    "vitest": "^4.1.12"
+  }
+}

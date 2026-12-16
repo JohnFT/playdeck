@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "npm ci && npm --prefix apps/web ci",
+  "buildCommand": "npm run build:vercel",
+  "outputDirectory": "apps/web/dist/vercel/browser",
+  "framework": null,
+  "rewrites": [{ "source": "/((?!assets/|config\\.js$).*)", "destination": "/index.csr.html" }],
+  "headers": [
+    { "source": "/config.js", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
+    { "source": "/assets/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=3600" }] }
+  ]
+}

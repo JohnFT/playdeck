@@ -1,0 +1,49 @@
+{
+  "compileOnSave": false,
+  "compilerOptions": {
+    "noImplicitOverride": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "experimentalDecorators": true,
+    "importHelpers": true,
+    "target": "ES2022",
+    "module": "preserve",
+    "strict": true,
+    "paths": {
+      "@bla/game-models": [
+        "../../packages/game-models/src/index.ts"
+      ],
+      "@bla/game-rules": [
+        "../../packages/game-rules/src/index.ts"
+      ],
+      "@bla/contracts": [
+        "../../packages/contracts/src/index.ts"
+      ],
+      "@bla/adventure-config": [
+        "../../packages/adventure-config/src/index.ts"
+      ],
+      "@bla/adventure-config/questions": [
+        "../../packages/adventure-config/src/questions.ts"
+      ]
+    }
+  },
+  "angularCompilerOptions": {
+    "enableI18nLegacyMessageIdFormat": false,
+    "strictInjectionParameters": true,
+    "strictInputAccessModifiers": true,
+    "strictTemplates": true,
+    "strictStandalone": true
+  },
+  "files": [],
+  "references": [
+    {
+      "path": "./tsconfig.app.json"
+    },
+    {
+      "path": "./tsconfig.spec.json"
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noImplicitOverride": true,
+    "noUncheckedIndexedAccess": false,
+    "skipLibCheck": true,
+    "paths": {
+      "@bla/game-models": [
+        "./packages/game-models/src/index.ts"
+      ],
+      "@bla/game-rules": [
+        "./packages/game-rules/src/index.ts"
+      ],
+      "@bla/contracts": [
+        "./packages/contracts/src/index.ts"
+      ],
+      "@bla/adventure-config": [
+        "./packages/adventure-config/src/index.ts"
+      ],
+      "@bla/adventure-config/questions": [
+        "./packages/adventure-config/src/questions.ts"
+      ]
+    },
+    "types": [
+      "node"
+    ]
+  },
+  "include": [
+    "./packages/*/src/**/*.ts"
+  ]
+}

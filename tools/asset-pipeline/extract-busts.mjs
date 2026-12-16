@@ -1,0 +1,116 @@
+// Half-body presenter busts cut from the duo portrait (characters/john/portraits/duo.png, written by
+// extract-john.mjs): the sharpest John art available (~480px tall for half a body vs ~240px for the full
+// body). Removes the purple backdrop and yellow sparkles and splits the two overlapping figures.
+import sharp from 'sharp';
+import { writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
+const OUT = join(ROOT, 'apps/web/public/assets');
+const SRC = join(OUT, 'characters/john/portraits/duo.png');
+
+const { data: src, info } = await sharp(SRC).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+const W = info.width;
+const H = info.height;
+
+/** The purple blob behind both figures (the navy shirt is much darker and less red). */
+const isBackdrop = (r, g, b) => b > 150 && r > 90 && b - g > 55 && r < 215 && g < 170;
+
+/** Which figure a column belongs to: the hat brim reaches further left than the bodies touch. */
+const BRIM_Y = 225;
+const SPLIT_HEAD = 332; // above BRIM_Y
+const SPLIT_BODY = 404; // below BRIM_Y
+/**
+ * Below the brim the figures touch: the formal shoulder (in front) ends in a black outline + white halo,
+ * then comes the cowboy's outline and his beige shirt / brown vest. Per row, split a few pixels before the
+ * first warm (cowboy) pixel so the shoulder stays whole and the cowboy's outline stays with him.
+ */
+const OUTLINE = 4;
+const warm = (i) => src[i + 3] > 120 && src[i] - src[i + 2] > 25 && src[i] > 60;
+const bodySplit = new Int32Array(H).fill(SPLIT_BODY);
+for (let y = BRIM_Y; y < H; y++) {
+  bodySplit[y] = 430;
+  for (let x = 385; x < 430; x++)
+    if (warm((y * W + x) * 4)) {
+      bodySplit[y] = x - OUTLINE;
+      break;
+    }
+}
+/** The formal figure ends right after its own dark outline plus a thin white halo (no cowboy slivers). */
+const HALO = 3;
+const dark = (i) => src[i + 3] > 120 && !isBackdrop(src[i], src[i + 1], src[i + 2]) && 0.3 * src[i] + 0.59 * src[i + 1] + 0.11 * src[i + 2] < 150;
+const formalCut = new Int32Array(H).fill(SPLIT_BODY);
+for (let y = BRIM_Y; y < H; y++) {
+  let x = 385;
+  while (x < 440 && dark((y * W + x) * 4) && !warm((y * W + x) * 4)) x++;
+  formalCut[y] = x + HALO;
+}
+/** Running median over a few rows (removes single-row streaks), kept within the contact zone. */
+const median = (arr, r, lo, hi) =>
+  Int32Array.from(arr, (_, y) => {
+    if (y < BRIM_Y) return SPLIT_BODY;
+    const win = [];
+    for (let k = Math.max(BRIM_Y, y - r); k <= Math.min(H - 1, y + r); k++) win.push(arr[k]);
+    win.sort((a, b) => a - b);
+    return Math.min(hi, Math.max(lo, win[win.length >> 1]));
+  });
+const formalEnd = median(formalCut, 4, 388, 430);
+const cowboyStart = median(bodySplit, 4, 390, 426);
+const isFormalSide = (x, y) => x < (y < BRIM_Y ? SPLIT_HEAD : formalEnd[y]);
+const isCowboySide = (x, y) => x >= (y < BRIM_Y ? SPLIT_HEAD : cowboyStart[y]);
+
+const manifest = [];
+for (const outfit of ['formal', 'cowboy']) {
+  const px = Buffer.from(src);
+  for (let y = 0; y < H; y++)
+    for (let x = 0; x < W; x++) {
+      const i = (y * W + x) * 4;
+      // No cowboy colours on the formal side of the contact zone (his shirt/vest flecks).
+      const mine = outfit === 'formal' ? isFormalSide(x, y) && !(y >= BRIM_Y && x >= 385 && warm(i)) : isCowboySide(x, y);
+      if (!mine || isBackdrop(px[i], px[i + 1], px[i + 2])) px[i + 3] = 0;
+    }
+  // Keep the largest figure only (drops sparkles, UI outlines and leftover slivers).
+  const lab = new Int32Array(W * H);
+  const sizes = [0];
+  for (let s = 0; s < W * H; s++) {
+    if (lab[s] || px[s * 4 + 3] < 40) continue;
+    const id = sizes.length;
+    let n = 0;
+    const st = [s];
+    lab[s] = id;
+    while (st.length) {
+      const i = st.pop();
+      n++;
+      const x = i % W;
+      for (const j of [x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1, i - W, i + W]) {
+        if (j < 0 || j >= W * H || lab[j] || px[j * 4 + 3] < 40) continue;
+        lab[j] = id;
+        st.push(j);
+      }
+    }
+    sizes.push(n);
+  }
+  const main = sizes.indexOf(Math.max(...sizes));
+  for (let i = 0; i < W * H; i++) if (lab[i] !== main) px[i * 4 + 3] = 0;
+
+  const path = `characters/john/${outfit}/portraits/bust.png`;
+  const out = await sharp(px, { raw: { width: W, height: H, channels: 4 } })
+    .trim({ threshold: 1 })
+    .png({ compressionLevel: 9 })
+    .toFile(join(OUT, path));
+  manifest.push({
+    id: path.replace(/\.png$/, '').replaceAll('/', '.'), path: `/assets/${path}`, format: 'png', width: out.width, height: out.height,
+    anchor: { x: 0.5, y: 1 }, category: 'character-portrait', scene: 'shared', source: 'duo-portrait', frames: null, priority: 'critical', status: 'prepared',
+  });
+}
+
+writeFileSync(
+  join(ROOT, 'packages/adventure-config/src/busts-manifest.generated.ts'),
+  `// Generated by tools/asset-pipeline/extract-busts.mjs — do not edit.
+import type { AssetManifestEntry } from '@bla/game-models';
+
+export const BUSTS_MANIFEST: readonly AssetManifestEntry[] = ${JSON.stringify(manifest, null, 2)} as const;
+`,
+);
+console.log('prepared presenter busts', manifest.map((m) => `${m.width}x${m.height}`).join(', '));

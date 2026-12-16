@@ -1,0 +1,15 @@
+node_modules
+dist
+.angular
+.DS_Store
+*.log
+.env
+coverage
+test-results
+playwright-report
+
+# Private / local only
+design/references/
+apps/api/data/
+.github/modernize/
+.vercel

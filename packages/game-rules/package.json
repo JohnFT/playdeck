@@ -1,0 +1,6 @@
+{
+  "name": "@bla/game-rules",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts"
+}
