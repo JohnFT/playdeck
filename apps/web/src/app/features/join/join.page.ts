@@ -21,25 +21,28 @@ const MESSAGES: Partial<Record<ErrorCode, string>> = {
   imports: [FormsModule],
   providers: [LiveSocket],
   template: `
-    <main class="relative grid min-h-dvh place-items-center overflow-hidden px-4 py-8">
+    <main class="relative grid min-h-dvh grid-cols-[minmax(0,1fr)] place-items-center overflow-x-hidden px-3 py-6 sm:px-4 sm:py-8">
       <img src="/assets/worlds/bucket-list/maps/panorama-path.webp" alt="" class="absolute inset-0 h-full w-full object-cover" />
       <div class="absolute inset-0 bg-royal-900/35"></div>
-      <form class="parchment-framed relative flex w-full max-w-md flex-col items-stretch gap-4 px-10 py-12" (ngSubmit)="join()">
-        <img src="/assets/characters/john/portraits/duo.png" alt="" class="mx-auto -mt-4 h-32" />
+      <form class="parchment-framed relative flex w-full min-w-0 max-w-md flex-col items-stretch gap-4 px-6 py-9 sm:px-10 sm:py-12" (ngSubmit)="join()">
+        <div class="mx-auto -mt-3 flex items-end justify-center" aria-hidden="true">
+          <img src="/assets/characters/john/formal/portraits/bust.png" alt="" class="h-28 sm:h-32" />
+          <img src="/assets/characters/john/cowboy/portraits/bust.png" alt="" class="-ml-6 h-28 sm:h-32" />
+        </div>
         <h1 class="text-center font-display text-3xl text-royal-700">Join the Adventure!</h1>
         <label class="flex flex-col gap-1 font-bold">
           Game PIN
           <input name="pin" [(ngModel)]="pinValue" inputmode="numeric" autocomplete="off" maxlength="7" required
-            class="rounded-2xl border-4 border-wood-500/40 bg-white px-4 py-3 text-center font-display text-3xl tracking-[0.2em] text-royal-700 outline-none focus:border-royal-500" />
+            class="w-full min-w-0 rounded-2xl border-4 border-wood-500/40 bg-white px-4 py-3 text-center font-display text-3xl tracking-[0.2em] text-royal-700 outline-none focus:border-royal-500" />
         </label>
         <label class="flex flex-col gap-1 font-bold">
           Your name
           <input name="name" [(ngModel)]="name" autocomplete="nickname" maxlength="20" required
-            class="rounded-2xl border-4 border-wood-500/40 bg-white px-4 py-3 text-center text-2xl font-bold outline-none focus:border-royal-500" />
+            class="w-full min-w-0 rounded-2xl border-4 border-wood-500/40 bg-white px-4 py-3 text-center text-2xl font-bold outline-none focus:border-royal-500" />
         </label>
         <fieldset class="flex min-w-0 flex-col gap-2">
           <legend class="mb-1 font-bold">Choose your avatar</legend>
-          <div class="grid grid-cols-3 gap-3">
+          <div class="grid grid-cols-3 gap-3 px-1">
             @for (a of avatars; track a; let i = $index) {
               <button type="button" class="avatar-pick" [class.avatar-pick--on]="avatar() === a" [attr.aria-pressed]="avatar() === a" [attr.aria-label]="'Avatar ' + (i + 1)" (click)="avatar.set(a)">
                 <img [src]="url(a)" alt="" class="h-full w-full object-contain" />

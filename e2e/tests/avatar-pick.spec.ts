@@ -45,6 +45,10 @@ test('players pick their own avatar when joining; the big screen shows it', asyn
   await phone.goto(`/join/${pin}`);
   // The form fits a phone screen (no horizontal overflow from the avatar grid).
   expect(await phone.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  // …and the card itself is fully on screen (the page hides overflow, so check the box, not the scroll width).
+  const box = (await phone.locator('form').boundingBox())!;
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(390);
   await phone.getByLabel('Your name').fill('Juan');
   await phone.getByRole('button', { name: 'Avatar 5' }).click();
   await expect(phone.getByRole('button', { name: 'Avatar 5' })).toHaveAttribute('aria-pressed', 'true');
