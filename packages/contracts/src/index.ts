@@ -88,6 +88,38 @@ export interface SessionSnapshot {
   answeredCount: number;
   leaderboard: LeaderboardEntry[];
   settings: SessionSettings;
+  /** End-of-game ratings and game ideas from the audience. */
+  feedback?: FeedbackSummary;
+}
+
+/** Game ideas players can recommend at the end (plus a free-text comment). */
+export const GAME_IDEAS = [
+  'Travel quiz',
+  'Job interview practice',
+  'Movie & series trivia',
+  'Sports challenge',
+  'Escape room',
+  'Music & lyrics',
+  'Food & cooking',
+  'Science lab',
+] as const;
+
+export interface FeedbackInput {
+  /** 1–5 stars. */
+  rating: number;
+  /** Chosen from GAME_IDEAS. */
+  ideas: string[];
+  comment?: string;
+}
+
+export interface FeedbackSummary {
+  count: number;
+  /** Average stars, one decimal (0 when nobody rated yet). */
+  average: number;
+  /** How many players picked each idea. */
+  ideas: Record<string, number>;
+  /** Latest comments (newest first). */
+  comments: { displayName: string; text: string }[];
 }
 
 export interface ParticipantSelf {
@@ -106,6 +138,8 @@ export interface ParticipantSelf {
   /** Points won in the Millionaire final (sum of the ladder values answered correctly). */
   finalPoints: number;
   lifelinesUsed: Lifeline[];
+  /** This player already rated the experience. */
+  feedbackSent?: boolean;
 }
 
 export interface SessionSettings {
@@ -158,6 +192,7 @@ export interface ParticipantCommands {
   'participant:ready': (e: Envelope<{ ready: boolean }>, ack: (a: Ack) => void) => void;
   'answer:submit': (e: Envelope<{ questionId: string; response: AnswerResponse }>, ack: (a: Ack<{ accepted: true }>) => void) => void;
   'lifeline:use': (e: Envelope<{ questionId: string; lifeline: Lifeline }>, ack: (a: Ack<LifelineResult>) => void) => void;
+  'feedback:submit': (e: Envelope<FeedbackInput>, ack: (a: Ack) => void) => void;
 }
 
 export type ClientCommands = HostCommands & ParticipantCommands;
@@ -176,6 +211,8 @@ export interface ServerEvents {
   'reward:earned': (p: { rewardIds: string[]; checkpointId: string }) => void;
   'self:updated': (s: ParticipantSelf) => void;
   'final:completed': (p: { podium: LeaderboardEntry[] }) => void;
+  /** Host only: ratings and game ideas so far. */
+  'feedback:updated': (f: FeedbackSummary) => void;
 }
 
 export type SettingsPatch = Partial<Omit<SessionSettings, 'lifelines'>> & { lifelines?: Partial<Record<Lifeline, boolean>> };

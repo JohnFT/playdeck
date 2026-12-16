@@ -32,6 +32,10 @@ services:
       - path: /config.js
         name: Cache-Control
         value: no-cache
+      # Images and audio: let browsers keep them for a day (checkpoint backgrounds load instantly on re-entry).
+      - path: /assets/*
+        name: Cache-Control
+        value: public, max-age=86400
     routes:
       - type: rewrite
         source: /play/*

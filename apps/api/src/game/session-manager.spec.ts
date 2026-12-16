@@ -251,3 +251,18 @@ describe('score stability', () => {
     expect(m.self(s, ana).score).toBe(before);
   });
 });
+
+describe('end-of-game feedback', () => {
+  it('averages ratings, counts game ideas, keeps comments and lets a player change their vote', () => {
+    const { m, s, ana, leo } = setup();
+    m.submitFeedback(s, ana.id, { rating: 5, ideas: ['Travel quiz', 'Escape room', 'not-an-idea'], comment: '  Loved it!  ' });
+    let f = m.submitFeedback(s, leo.id, { rating: 4, ideas: ['Travel quiz'] });
+    expect(f).toMatchObject({ count: 2, average: 4.5, ideas: { 'Travel quiz': 2, 'Escape room': 1 } });
+    expect(f.comments).toEqual([{ displayName: 'Ana', text: 'Loved it!' }]);
+    f = m.submitFeedback(s, leo.id, { rating: 2, ideas: [] });
+    expect(f).toMatchObject({ count: 2, average: 3.5, ideas: { 'Travel quiz': 1, 'Escape room': 1 } });
+    expect(m.self(s, ana).feedbackSent).toBe(true);
+    expect(code(() => m.submitFeedback(s, ana.id, { rating: 6, ideas: [] }))).toBe('VALIDATION');
+    expect(code(() => m.submitFeedback(s, 'nobody', { rating: 3, ideas: [] }))).toBe('UNAUTHORIZED');
+  });
+});

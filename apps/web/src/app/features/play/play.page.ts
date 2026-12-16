@@ -10,8 +10,9 @@ import { ChoicePadComponent } from '../live/choice-pad.component';
 import { MiniGameProgressComponent } from '../live/mini-game-progress.component';
 import { DrumKitComponent } from '../live/drum-kit.component';
 import { HouseBuildComponent } from '../live/house-build.component';
+import { RatingFormComponent } from '../live/rating-form.component';
 import { DreamSceneComponent, type DreamSceneType } from '../live/dream-scene.component';
-import { type Lifeline, PRIZE_LADDER } from '@bla/contracts';
+import { type FeedbackInput, type Lifeline, PRIZE_LADDER } from '@bla/contracts';
 
 const LETTERS = ['A', 'B', 'C', 'D'];
 const COLORS = ['opt--blue', 'opt--green', 'opt--gold', 'opt--purple'];
@@ -24,7 +25,7 @@ const REWARDS = new Map<string, RewardConfig>(BUCKET_LIST_WORLD.checkpoints.flat
 @Component({
   selector: 'bla-play-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, ChoicePadComponent, MiniGameProgressComponent, DrumKitComponent, HouseBuildComponent, DreamSceneComponent],
+  imports: [RouterLink, ChoicePadComponent, MiniGameProgressComponent, DrumKitComponent, HouseBuildComponent, DreamSceneComponent, RatingFormComponent],
   providers: [LiveSocket, PlayerSessionStore],
   template: `
     <main class="relative flex min-h-dvh flex-col bg-royal-900 text-white">
@@ -114,6 +115,7 @@ const REWARDS = new Map<string, RewardConfig>(BUCKET_LIST_WORLD.checkpoints.flat
                     }
                   </ol>
                   <p class="mt-4 font-bold">You finished #{{ me.rank }} with {{ me.score }} points.</p>
+                  <bla-rating-form #rateForm class="mt-5 block" [done]="!!me.feedbackSent" (submitted)="rate($event, rateForm)" />
                 </section>
               } @else if (p.question(); as q) {
                 @if (p.result(); as r) {
@@ -499,6 +501,11 @@ export class PlayPage {
 
   protected face(e: Parameters<typeof johnFace>[0]): string {
     return johnFace(e, this.outfit());
+  }
+
+  protected async rate(input: FeedbackInput, form: RatingFormComponent): Promise<void> {
+    form.sending.set(true);
+    form.markSent(await this.p.sendFeedback(input));
   }
 
   protected choose(optionId: string): void {

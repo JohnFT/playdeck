@@ -7,6 +7,9 @@ import {
   DEFAULT_SESSION_SETTINGS,
   FINAL_QUESTION_COUNT,
   PRIZE_LADDER,
+  GAME_IDEAS,
+  type FeedbackInput,
+  type FeedbackSummary,
   SETTINGS_LIMITS,
   type SettingsPatch,
   type Lifeline,
@@ -83,6 +86,8 @@ export interface Session {
   question: ActiveQuestion | null;
   seenEvents: Set<string>;
   finalQuestionIds: string[];
+  /** participantId → end-of-game rating (missing in sessions saved before ratings existed). */
+  feedback?: Record<string, { rating: number; ideas: string[]; comment: string; at: number }>;
 }
 
 /** Accept answers a little after the deadline to absorb network latency. */
@@ -540,6 +545,36 @@ export class SessionManager {
         .map((p) => ({ participantId: p.id, displayName: p.displayName, avatarId: p.avatarId, score: this.score(s, p), rank: p.lastRank, delta: 0, finalCorrect: p.correct[FINAL_ID] ?? 0, finalPoints: p.raw[FINAL_ID] ?? 0 }))
         .sort((a, b) => b.score - a.score),
       settings: s.settings,
+      feedback: this.feedbackSummary(s),
+    };
+  }
+
+  /** End-of-game rating: 1–5 stars, recommended game ideas and an optional comment (one per player; resending replaces it). */
+  submitFeedback(s: Session, participantId: string, input: FeedbackInput): FeedbackSummary {
+    if (!s.participants.has(participantId)) throw new GameError('UNAUTHORIZED');
+    const rating = Number(input?.rating);
+    if (!Number.isInteger(rating) || rating < 1 || rating > 5) throw new GameError('VALIDATION');
+    const ideas = Array.isArray(input.ideas) ? [...new Set(input.ideas.filter((i) => (GAME_IDEAS as readonly string[]).includes(i)))] : [];
+    const comment = typeof input.comment === 'string' ? input.comment.trim().slice(0, 280) : '';
+    (s.feedback ??= {})[participantId] = { rating, ideas, comment, at: this.now() };
+    this.touch(s);
+    return this.feedbackSummary(s);
+  }
+
+  feedbackSummary(s: Session): FeedbackSummary {
+    const all = Object.entries(s.feedback ?? {});
+    const ideas: Record<string, number> = {};
+    for (const [, f] of all) for (const i of f.ideas) ideas[i] = (ideas[i] ?? 0) + 1;
+    const avg = all.length ? all.reduce((sum, [, f]) => sum + f.rating, 0) / all.length : 0;
+    return {
+      count: all.length,
+      average: Math.round(avg * 10) / 10,
+      ideas,
+      comments: all
+        .filter(([, f]) => f.comment)
+        .sort((a, b) => b[1].at - a[1].at)
+        .slice(0, 12)
+        .map(([pid, f]) => ({ displayName: s.participants.get(pid)?.displayName ?? 'Player', text: f.comment })),
     };
   }
 
@@ -562,6 +597,7 @@ export class SessionManager {
       finalCorrect: p.correct[FINAL_ID] ?? 0,
       finalPoints: p.raw[FINAL_ID] ?? 0,
       lifelinesUsed: [...p.lifelinesUsed],
+      feedbackSent: !!s.feedback?.[p.id],
     };
   }
 

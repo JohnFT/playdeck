@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, injec
 import { type LeaderboardEntry, PRIZE_LADDER, avatarUrl } from '@bla/contracts';
 import { AudioStore } from '../../stores/audio.store';
 import { HostSessionStore } from './host-session.store';
+import { FeedbackSummaryComponent } from './feedback-summary.component';
 
 const LETTERS = ['A', 'B', 'C', 'D'];
 /** Music supplied by the presenter: intro before the final, a suspense bed under each question. */
@@ -16,6 +17,7 @@ const QUESTION_BED = '/assets/audio/final/question.mp3';
 @Component({
   selector: 'bla-millionaire-host',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [FeedbackSummaryComponent],
   host: { class: 'absolute inset-0 z-30 block overflow-hidden' },
   template: `
     <img src="/assets/checkpoints/millionaire-arena/approach.webp" alt="" class="absolute inset-0 h-full w-full object-cover" />
@@ -47,6 +49,7 @@ const QUESTION_BED = '/assets/audio/final/question.mp3';
           }
         </ol>
         <button type="button" class="game-btn game-btn--yellow mt-[2cqw]" (click)="closed.emit()">Back to the map</button>
+        <bla-feedback-summary class="absolute bottom-[3%] right-[2%] w-[27cqw]" [f]="host.feedback()" />
       </section>
     } @else {
       <div class="relative grid h-full grid-cols-[1fr_19cqw] gap-[1.5cqw] p-[2cqw] pt-[5cqw] text-white">

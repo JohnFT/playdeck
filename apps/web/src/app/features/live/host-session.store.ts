@@ -1,6 +1,6 @@
 import { Injectable, PLATFORM_ID, computed, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import type { LeaderboardEntry, LiveQuestion, ParticipantView, Reveal, SessionSnapshot, SettingsPatch } from '@bla/contracts';
+import type { FeedbackSummary, LeaderboardEntry, LiveQuestion, ParticipantView, Reveal, SessionSnapshot, SettingsPatch } from '@bla/contracts';
 import type { MiniGameType } from '@bla/game-models';
 import { LiveSocket } from '../../core/websocket/live-socket.service';
 
@@ -17,6 +17,8 @@ export class HostSessionStore {
   readonly reveal = signal<Reveal | null>(null);
   readonly leaderboard = signal<LeaderboardEntry[]>([]);
   readonly error = signal<string | null>(null);
+  /** Audience ratings and game ideas (end of the game). */
+  readonly feedback = signal<FeedbackSummary | null>(null);
 
   readonly participants = computed<ParticipantView[]>(() => this.snapshot()?.participants ?? []);
   readonly connectedCount = computed(() => this.participants().filter((p) => p.connected).length);
@@ -57,6 +59,7 @@ export class HostSessionStore {
     this.socket.on('answer:accepted', (a) => this.answered.set(a.answeredCount));
     this.socket.on('answer:revealed', (r) => this.reveal.set(r));
     this.socket.on('leaderboard:updated', (l) => this.leaderboard.set(l.entries));
+    this.socket.on('feedback:updated', (f) => this.feedback.set(f));
     this.socket.onConnect(async () => {
       const r = await this.socket.call('host:attach', { sessionId, hostToken: token });
       if (r.ok && r.data) this.applySnapshot(r.data);
@@ -70,6 +73,7 @@ export class HostSessionStore {
     this.socket.syncClock(s.serverTime);
     this.snapshot.set(s);
     if (s.leaderboard.length && !this.leaderboard().length) this.leaderboard.set(s.leaderboard);
+    if (s.feedback) this.feedback.set(s.feedback);
     if (s.activeQuestion) {
       this.question.set(s.activeQuestion);
       this.answered.set(s.answeredCount);

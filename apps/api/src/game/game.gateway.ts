@@ -3,7 +3,7 @@ import { Inject, Logger, type OnApplicationBootstrap, type OnModuleDestroy } fro
 import { ConnectedSocket, MessageBody, type OnGatewayDisconnect, SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
 import type { Server, Socket } from 'socket.io';
 import type { AnswerResponse, MiniGameType } from '@bla/game-models';
-import type { Ack, Envelope, Lifeline, ServerEvents, SessionSettings, SettingsPatch } from '@bla/contracts';
+import type { Ack, Envelope, FeedbackInput, Lifeline, ServerEvents, SessionSettings, SettingsPatch } from '@bla/contracts';
 import { GameError, SessionManager, type Session } from './session-manager';
 
 type Role = { role: 'host'; sessionId: string } | { role: 'participant'; sessionId: string; participantId: string };
@@ -193,6 +193,13 @@ export class GameGateway implements OnGatewayDisconnect, OnModuleDestroy, OnAppl
       this.emitHost(s, 'answer:accepted', { questionId: e.payload.questionId, ...r });
       if (this.games.allAnswered(s)) this.schedule(s, 700, () => this.doReveal(s));
       return { accepted: true };
+    });
+  }
+
+  @SubscribeMessage('feedback:submit')
+  feedback(@ConnectedSocket() c: Sock, @MessageBody() e: Envelope<FeedbackInput>): Ack {
+    return this.participant(c, e, (s, pid) => {
+      this.emitHost(s, 'feedback:updated', this.games.submitFeedback(s, pid, e.payload));
     });
   }
 

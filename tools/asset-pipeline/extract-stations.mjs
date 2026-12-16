@@ -64,7 +64,8 @@ const SCENES = ['english-academy', 'tech-company', 'golf-club', 'music-studio', 
 for (const id of SCENES) {
   await sharp(join(ROOT, `design/scenes-clean/${id}.png`))
     .resize(1672, 941, { fit: 'fill' }) // some sources are 1px short
-    .webp({ quality: 95, smartSubsample: true })
+    // q82 + effort 6: about half the bytes of q95 with no visible difference on the big screen (faster checkpoint entry).
+    .webp({ quality: 82, smartSubsample: true, effort: 6 })
     .toFile(join(OUT, `checkpoints/${id}/scene.webp`));
 }
 // European Adventure had no LearnQuest scene: register it (the others already exist with the same id).

@@ -1,6 +1,6 @@
 import { Injectable, PLATFORM_ID, computed, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import type { AnswerResult, Lifeline, LiveQuestion, ParticipantSelf, Reveal, SessionSnapshot, LeaderboardEntry } from '@bla/contracts';
+import type { AnswerResult, FeedbackInput, Lifeline, LiveQuestion, ParticipantSelf, Reveal, SessionSnapshot, LeaderboardEntry } from '@bla/contracts';
 import type { AnswerResponse } from '@bla/game-models';
 import { LiveSocket, eventId } from '../../core/websocket/live-socket.service';
 
@@ -160,6 +160,13 @@ export class PlayerSessionStore {
     if (d.lifeline === 'fifty-fifty') this.removedOptions.set(d.removeOptionIds);
     else if (d.lifeline === 'audience-poll') this.poll.set({ poll: d.poll, votes: d.votes });
     else this.personalDeadline.set(d.deadline);
+  }
+
+  /** End-of-game rating (stars, recommended game ideas, comment). */
+  async sendFeedback(input: FeedbackInput): Promise<boolean> {
+    const r = await this.socket.call('feedback:submit', { eventId: eventId(), payload: input });
+    if (r.ok) this.self.update((me) => (me ? { ...me, feedbackSent: true } : me));
+    return r.ok;
   }
 
   setReady = (ready: boolean) => this.socket.send('participant:ready', { ready });

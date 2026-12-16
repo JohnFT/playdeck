@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, afterNextRender, effect, inject, input, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { BUCKET_LIST_WORLD, assetById } from '@bla/adventure-config';
 import { LiveSocket } from '../../core/websocket/live-socket.service';
 import { HostSessionStore } from '../live/host-session.store';
 import { AdventureStore } from '../../stores/adventure.store';
@@ -10,6 +11,23 @@ import { WorldStageComponent } from './world/world-stage.component';
 import { WorldHudComponent } from './world/world-hud.component';
 import { CheckpointSceneComponent } from '../checkpoint/checkpoint-scene.component';
 import type { CheckpointConfig } from '@bla/game-models';
+
+
+/** Kept alive so the decoded images stay in memory. */
+const warmed: HTMLImageElement[] = [];
+/** Downloads every checkpoint background one after another (in map order) in the background. */
+async function prefetchScenes(): Promise<void> {
+  if (warmed.length) return;
+  for (const cp of BUCKET_LIST_WORLD.checkpoints) {
+    const id = cp.environment.sceneAssetId;
+    if (!id) continue;
+    const img = new Image();
+    img.decoding = 'async';
+    img.src = assetById(id).path;
+    warmed.push(img);
+    await img.decode().catch(() => undefined);
+  }
+}
 
 /**
  * Local practice mode: the full single-screen adventure without a backend.
@@ -66,6 +84,8 @@ export class PracticePage {
     let detach: (() => void) | null = null;
     afterNextRender(() => {
       // Browser only (never during SSR).
+      // Warm the checkpoint backgrounds while the presenter is on the map, so entering one is instant.
+      setTimeout(() => void prefetchScenes(), 1500);
       startMusic();
       document.addEventListener('pointerdown', startMusic, { once: true });
       document.addEventListener('keydown', startMusic, { once: true });
