@@ -1,8 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "installCommand": "npm ci && npm --prefix apps/web ci",
-  "buildCommand": "npm run build:vercel",
-  "outputDirectory": "apps/web/dist/vercel/browser",
+  "buildCommand": "npm run build:static",
+  "outputDirectory": "apps/web/dist/static/browser",
   "framework": null,
   "rewrites": [{ "source": "/((?!assets/|config\\.js$).*)", "destination": "/index.csr.html" }],
   "headers": [
